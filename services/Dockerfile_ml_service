@@ -9,6 +9,3 @@ RUN python3 -m pip install -r requirements_model_mlflow.txt -r requirements_app.
 EXPOSE ${MAIN_APP_PORT}
 
 CMD uvicorn ml_service.main:app --reload --port ${MAIN_APP_PORT} --host 0.0.0.0
-
-
-

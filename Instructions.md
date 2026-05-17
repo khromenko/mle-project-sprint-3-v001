@@ -2,6 +2,8 @@
 
 Выполнение инструкций осуществляется в корневой директории проекта, если не указано иное.
 
+Для доступа к портам, которые открыты на ВМ и подключены к контейнерам необходимо убедиться что включен Port Forwarding (или вручную подключить) в VS Code.
+
 ## 1. FastAPI микросервис в виртуальном окружение
 
 Используемая модель для предсказаний представляет собой финальный пайплайн (включающий трансформацию данных и саму модель), собранный по итогу выполнения проекта 2-ого спринта.
@@ -127,20 +129,52 @@ docker container stop my_app
         -H 'Content-Type: application/json' \
         -d '{"is_apartment": false, "building_type_int": 4, "flats_count": 431, "build_year": 1974, "floors_total": 9, "rooms": 2, "floor": 1, "kitchen_area": 6.300000190734863, "living_area": 30.39999961853028, "total_area": 46.79999923706055, "latitude": 55.60599899291992, "longitude": 37.70668411254883, "ceiling_height": 2.640000104904175}'
     ```
-## 3. Docker compose для микросервиса и системы моониторинга
+## 3. Docker compose для микросервиса и системы мониторинга
 
-```bash
-# команда перехода в нужную директорию
+1. Добавлен инструментатор для FastApi, который предоставляет метрики основного приложения по эндпойнту приложения - /metrics
 
-# команда для запуска микросервиса в режиме docker compose
+2. Настроены сервисы в docker compose (docker-compose.yaml):
+    - основное приложение - ```main_app```
+      - доступно по адресу ```http://localhost:${MAIN_APP_PORT_VM}``` (port 8080 - см. .env)
+    - сервис мониторинга - ```prometheus```
+      - доступен по адресу ```http://localhost:${PROMETHEUS_PORT_VM}``` (port 9090 - см. .env)
+    - сервис дашбордов и просмотра метрик - ```grafana```
+      - для того чтобы Grafana получила метрики из Prometheus необходимо добавить data source через административный web ui (```http://localhost:${GRAFANA_PORT_VM}/connections/datasources```) (порт 3000 - см. .env)
+        - тип: ```Prometheus```
+        - connection: ```http://prometheus:${PROMETHEUS_PORT_VM}``` (9090 - см. .env)
 
-```
+
+
+3. Команды сборки и запуска сервисов
+
+    ```bash
+    # перехода в директорию сервисов
+    cd services
+
+    # cборка и запуска микросервиса в режиме docker compose
+    docker compose up --build # с пересборкой образов
+    docker compose up # без пересборки образов
+
+    # остановка сервиса
+    docker compose stop # без удаления контейнеров
+    docker compose down # с удалением контейнеров
+    ```
 
 ### Пример curl-запроса к микросервису
 
+Запрос сервиса предсказаний (main-app) - полностью аналогичен Этапу 2:
+
 ```bash
 curl -X 'POST' \
-  'http://localhost:
+      'http://localhost:8080/api/predict?user_id=123' \
+      -H 'accept: application/json' \
+      -H 'Content-Type: application/json' \
+      -d '{"is_apartment": false, "building_type_int": 4, "flats_count": 431, "build_year": 1974, "floors_total": 9, "rooms": 2, "floor": 1, "kitchen_area": 6.300000190734863, "living_area": 30.39999961853028, "total_area": 46.79999923706055, "latitude": 55.60599899291992, "longitude": 37.70668411254883, "ceiling_height": 2.640000104904175}'
+```
+Дополнительно появился endpoint для получения метрик - ```/metrics```
+
+```bash
+curl -X 'GET' 'http://localhost:8080/metrics'       
 ```
 
 ## 4. Скрипт симуляции нагрузки
