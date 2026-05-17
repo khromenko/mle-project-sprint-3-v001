@@ -76,7 +76,7 @@ MLFlow experiment:
   uvicorn ml_service.main:app --reload --port 8081 --host 0.0.0.0
   ```
 
-### Пример curl-запроса к микросервису
+### Пример запроса к микросервису
 
   - Вариант 1 - через swagger на странице http://localhost:8081/docs вызвать эндпойнт - /api/predict
   
@@ -92,19 +92,41 @@ MLFlow experiment:
 
 ## 2. FastAPI микросервис в Docker-контейнере
 
-```bash
-# команда перехода в нужную директорию
-
-# команда для запуска микросервиса в режиме docker compose
-```
-
-### Пример curl-запроса к микросервису
+- Docker-файл для создания контейнера - ./services/Dockerfile_ml_service
+- ./services/.env - переменные окружения для запуска контейнера (настройки порта)
 
 ```bash
-curl -X 'POST' \
-  'http://localhost:...' \
+# переход в директорию сервиса
+cd services
+
+# сборка образа микросервиса 
+docker image build . -f Dockerfile_ml_service -t my_app:1
+
+# запуска контейнера с микросервисом
+# --it - для интерактивного терминала (возможность CTRL+C для остановки терминала)
+# --rm - дл удаления/очистки контейенар после остановки, и повторного запуска с тем же именем
+# -p 8080:8081 - сервис будет доступен на порту 8080 внутр ВМ
+docker container run -it --rm --name my_app -p 8080:8081 --env-file .env my_app:1 
+
+# принудительная остановка (и удаления контейнера благодаря --rm при запуске)
+docker container stop my_app
 ```
 
+### Пример запроса к микросервису
+
+Варианты запуска тестового запроса остались прежними как и в инструкции к Этапу 1, кроме порта для ВМ - теперь запросы надо отправлять на localhost:8080
+
+  - Вариант 1 - через swagger на странице http://localhost:8080/docs вызвать эндпойнт - /api/predict
+  
+  - Вариант 2 - через curl
+
+    ```bash
+    curl -X 'POST' \
+        'http://localhost:8080/api/predict?user_id=123' \
+        -H 'accept: application/json' \
+        -H 'Content-Type: application/json' \
+        -d '{"is_apartment": false, "building_type_int": 4, "flats_count": 431, "build_year": 1974, "floors_total": 9, "rooms": 2, "floor": 1, "kitchen_area": 6.300000190734863, "living_area": 30.39999961853028, "total_area": 46.79999923706055, "latitude": 55.60599899291992, "longitude": 37.70668411254883, "ceiling_height": 2.640000104904175}'
+    ```
 ## 3. Docker compose для микросервиса и системы моониторинга
 
 ```bash

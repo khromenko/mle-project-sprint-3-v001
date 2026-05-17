@@ -20,13 +20,26 @@ app.handler = ModelHandler()
 
 @app.post('/api/predict')
 def get_prediction_for_item(user_id: str, model_params: dict):
-    """Функция для получения предсказания стоимости квартиры по пользователю
+    """Функция для получения предсказания стоимости квартиры по пользователю.
 
     Args:
-        \nuser_id (str): Идентификатор пользователя.
-        \nmodel_params (dict): Параметры квартиры для предсказания
+
+        user_id (str): Идентификатор пользователя.
+        model_params (dict): Параметры квартиры для предсказания
+        
+    Пример запроса
+    
+        curl -X 'POST' 
+            'http://localhost:8081/api/predict?user_id=123' 
+            -H 'accept: application/json' 
+            -H 'Content-Type: application/json' 
+            -d '{"is_apartment": false, "building_type_int": 4, "flats_count": 431, "build_year": 1974, "floors_total": 9, 
+                "rooms": 2, "floor": 1, "kitchen_area": 6.300000190734863, "living_area": 30.39999961853028, "total_area": 46.79999923706055, "latitude": 55.60599899291992, 
+                "longitude": 37.70668411254883, "ceiling_height": 2.640000104904175}'
+    
 
     Returns:
+
         dict: Предсказание стоимости квартиры или описание ошибки
     """
         
