@@ -3,7 +3,8 @@
 from fastapi import FastAPI, Body
 from ml_service.model_handler import ModelHandler
 from prometheus_fastapi_instrumentator import Instrumentator
-
+from prometheus_client import Histogram, Counter
+import math
 
 """
 Пример запуска из директории ./services:
@@ -21,6 +22,15 @@ app.handler = ModelHandler()
 # metrics
 instrumentator = Instrumentator()
 instrumentator.instrument(app).expose(app)
+
+predictions = Histogram(
+    name="main-app-predictions", 
+    documentation="predictions value for flat price histogram",
+    buckets=(1e6, 10e6, 20e6, 30e6, 50e6, 100e6, 200e6, math.inf)
+    )
+prediction_errors = Counter(
+    name="main-app-prediction-errors", 
+    documentation="prediction errors histogram")
 
 @app.post('/api/predict')
 def get_prediction_for_item(user_id: str, model_params: dict):
@@ -45,6 +55,16 @@ def get_prediction_for_item(user_id: str, model_params: dict):
     Returns:
 
         dict: Предсказание стоимости квартиры или описание ошибки
+        {
+            "user_id": user_id, 
+            "prediction": y_pred # float                
+        }
+
+        или ошибку 
+
+        {
+            "error": "error info"
+        }
     """
         
     params = {
@@ -52,4 +72,10 @@ def get_prediction_for_item(user_id: str, model_params: dict):
         'model_params': model_params
     }
     result = app.handler.handle_prediction(params)
+    
+    if result.get('Error'):
+        prediction_errors.inc()
+    else:
+        predictions.observe(result['prediction'])
+
     return result

@@ -175,8 +175,6 @@ class ModelHandler:
         return True
         
     def handle_prediction(self, params: dict) -> dict:
-        print('\n-> handle_prediction()')
-
         """Главная точка входа для обработка API-запросов выполнения предсказания стоимости квартиры.
 
         Args:
@@ -202,12 +200,18 @@ class ModelHandler:
             ]
 
         Returns:
-            dict: Словарь, содержащий результат выполнения запроса.
+            dict: Словарь, содержащий результат выполнения запроса 
             {
                 "user_id": user_id, 
                 "prediction": y_pred # float                
             }
+            или ошибку 
+            {
+                "error": "error info"
+            }
         """
+        print('\n-> handle_prediction()')
+
         self.errors = []
 
         print(f"query params:\n{params}")

@@ -178,14 +178,19 @@ curl -X 'GET' 'http://localhost:8080/metrics'
 ```
 
 ## 4. Скрипт симуляции нагрузки
-Скрипт генерирует <...> запросов в течение <...> секунд ...
+Скрипт ```./services/simulate_app_service_requests.py``` генерирует ```100``` запросов со случайной задержкой в интервале (0,1) секунды
 
-```
-# команды необходимые для запуска скрипта
-...
+```bash
+# запуска скрипта генерации запросов
+cd services
+
+python simulate_app_service_requests.py
 ```
 
 Адреса сервисов:
-- микросервис: http://localhost:<port>
-- Prometheus: ...
-- Grafana: ...
+- микросервис: http://localhost:8080
+- Prometheus: http://localhost:9090
+- Grafana: http://localhost:3000
+
+### Дашборд мониторинга
+Построенный дашборд в Grafana сохранен в dashboard.json, также сделан скриншот - dashboard.jpg, и полное описание панелей мониторинга и метрик в Monitoring.md
