@@ -40,6 +40,9 @@ class ModelHandler:
         ]        
 
         try:
+            # TODO: REVIEW - жесткий путь к модели
+            #              - рекоммендую выносить пути в переменные окружения
+
             self.model_path = "./models/sprint-2/models"
             self.__load_model(model_path=self.model_path)
     
@@ -87,9 +90,10 @@ class ModelHandler:
         except Exception as e:
             self.__add_error(f'Model failed to predict: {e}')  
             self.__print_exception(e)
-
         else:
             return y_pred
+        
+        #TODO: REVIEW - Рекомендую либо выбрасывать исключение, либо явно возвращать None и проверять на None в handle_prediction.
         
     def _check_required_query_params(self, query_params: dict) -> bool:
         """Проверка параметров запроса на наличие обязательного набора параметров.
@@ -100,6 +104,7 @@ class ModelHandler:
             bool: True - если есть нужные параметры, False - иначе
         """
 
+        #TODO: REVIEW - нужно использовать модуль logging 
         print(f'\n-> check_required_query_params() query_params={query_params}')
 
         # ваш код здесь
@@ -233,6 +238,9 @@ class ModelHandler:
             
         if len(self.errors) > 0:
             response = {"Error": f"got errors in request processing: {self.errors}"}
+
+        # TODO: REVIEW - есть риск неопределенной переменной response
+        #              - рекомендую явно инициализировать Response = None в начале метода
 
         print(f"response: {response}")
         return response

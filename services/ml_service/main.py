@@ -17,6 +17,10 @@ uvicorn ml_service.main:app --reload --port 8081 --host 0.0.0.0
 app = FastAPI()
 
 # создаём обработчик запросов для API
+
+# TODO: REVIEW - не самое очевидное присвоение обработчика атрибуту приложения
+#              - лучше использовать глобальную переменную или внедрение зависимости.
+
 app.handler = ModelHandler()
 
 # metrics
@@ -78,4 +82,8 @@ def get_prediction_for_item(user_id: str, model_params: dict):
     else:
         predictions.observe(result['prediction'])
 
+    # TODO: REVIEW - всегда возвращается HTTP-статус 200 даже при ошибках
+    #              - рекоммендую использовать HTTPException 
+
     return result
+        
